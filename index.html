@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="HayotiyFan — 8 ta fan va 48 ta hayotiy kvestni 2.5D «Hayotiy Shaharcha», 4 ta jonli Canvas laboratoriyasi va gamifikatsiya orqali o‘rgatuvchi EdTech platformasi." />
+  <title>HayotiyFan — Hayotiy Shaharcha va Amaliy Fanlar</title>
+
+  <!-- Zamonaviy shriftlar (internet bo‘lmasa tizim shriftlariga avtomatik o‘tadi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Asosiy stillar fayli -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Orqa fondagi yengil dekorativ nurlar -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <!-- Konfetti animatsiya kanvasi -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Yutuq nishoni va daraja oshishi bildirishnomasi -->
+  <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" id="toastIcon" aria-hidden="true">🏆</span>
+    <div class="toast-body">
+      <span class="toast-kicker" id="toastKicker">Yangi yutuq!</span>
+      <strong class="toast-title" id="toastTitle">Daraja oshdi</strong>
+    </div>
+  </div>
+
+  <!-- ===================== NAVIGATSIYA PANELI (HEADER) ===================== -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="HayotiyFan bosh sahifasi">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L3 7L12 12L21 7L12 2Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M3 12L12 17L21 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M3 17L12 22L21 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          Hayotiy<strong>Fan</strong>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Asosiy navigatsiya">
+        <a href="#town-game" class="nav-link">Shaharcha</a>
+        <a href="#labs" class="nav-link">Laboratoriya</a>
+        <a href="#subjects" class="nav-link">8 ta Fan</a>
+        <a href="#quest-section" class="nav-link">Kvestlar</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Kunlik seriya (Streak) belgisi -->
+        <button type="button" class="streak-pill" id="headerStreakBtn" title="Kunlik faollik seriyasi">
+          <span aria-hidden="true">🔥</span>
+          <span id="headerStreak">1</span>
+        </button>
+
+        <!-- Kirish / Profil tugmasi -->
+        <button type="button" class="btn btn-secondary btn-sm header-auth-btn" id="headerAuthBtn"
+          aria-haspopup="dialog" aria-controls="authModal" title="Kirish yoki ro‘yxatdan o‘tish">
+          Kirish
+        </button>
+
+        <!-- Shaxsiy kabinet va XP tugmasi -->
+        <button type="button" class="profile-chip" id="profileOpenBtn" aria-haspopup="dialog"
+          aria-controls="profileModal" title="Shaxsiy kabinet va sertifikat">
+          <span class="profile-avatar" id="headerAvatar" aria-hidden="true">M</span>
+          <span class="profile-chip-info">
+            <span class="profile-chip-name" id="headerUserName">Mehmon</span>
+            <span class="profile-chip-xp"><span id="headerScore">0</span> XP</span>
+          </span>
+        </button>
+
+        <!-- Yorqin / To‘q rejim -->
+        <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Mavzuni o‘zgartirish"
+          title="Yorqin / To‘q rejim">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+        </button>
+
+        <!-- Mobil menyu tugmasi -->
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menyuni ochish"
+          aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobil menyu -->
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#town-game" class="mobile-nav-link">🏙️ Hayotiy Shaharcha (2.5D)</a>
+      <a href="#labs" class="mobile-nav-link">🔬 Jonli Laboratoriya (4 ta)</a>
+      <a href="#why-needed" class="mobile-nav-link">🎯 Nimaga kerak?</a>
+      <a href="#subjects" class="mobile-nav-link">📚 8 ta Fan katalogi</a>
+      <a href="#quest-section" class="mobile-nav-link">🧭 Hayotiy Kvest (48 ta)</a>
+      <button type="button" class="mobile-nav-link mobile-nav-btn" id="mobileAuthBtn">
+        🔑 Kirish / Ro‘yxatdan o‘tish
+      </button>
+      <button type="button" class="mobile-nav-link mobile-nav-btn" id="mobileProfileBtn">
+        👤 Shaxsiy kabinet va Sertifikat
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== 1. HERO BO‘LIMI ===================== -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Amaliy EdTech RPG · 8 ta fan · 48 ta kvest · 2.5D xarita</span>
+          </div>
+
+          <h1 class="hero-title">
+            «Bu fan menga <span class="gradient-text">hayotda nimaga kerak?</span>» — o‘ynab o‘rganing!
+          </h1>
+
+          <p class="hero-subtitle">
+            <strong>Hayotiy Shaharcha</strong> bo‘ylab sayr qiling, 6 ta hududdagi NPC’lar bilan suhbatlashing va
+            Matematika, Fizika, Kimyo, Biologiya, AI, Iqtisod, Ekologiya hamda Mantiq sirlarini
+            <strong>4 ta jonli Canvas laboratoriyasida</strong> sinab ko‘ring.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#town-game" class="btn btn-primary btn-lg" id="heroPlayTownBtn">
+              <span>🏙️ Shaharchaga kirish</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a href="#labs" class="btn btn-secondary btn-lg">
+              🔬 Jonli laboratoriya
+            </a>
+            <a href="#quest-section" class="btn btn-ghost-lg" id="heroStartBtn">
+              🧭 Tez kvest
+            </a>
+          </div>
+
+          <div class="hero-metrics" aria-label="Platforma ko‘rsatkichlari">
+            <div class="metric-item">
+              <strong id="heroQuestCount">48 ta</strong>
+              <span>Hayotiy kvest</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong id="heroSubjectCount">8 ta fan</strong>
+              <span>To‘liq faol</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>4 ta lab</strong>
+              <span>Jonli Canvas</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>10 nishon</strong>
+              <span>XP va sertifikat</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- O‘ng ustun: Interaktiv taqqoslash kartasi -->
+        <div class="hero-visual">
+          <div class="glass-card showcase-card">
+            <div class="showcase-header">
+              <span class="showcase-chip">🛒 Real vaziyat namunasi</span>
+              <span class="showcase-xp">+20 XP</span>
+            </div>
+
+            <p class="showcase-scenario">
+              Do‘konda <strong>400 000 so‘mlik</strong> kurtkaga avval <strong>25%</strong>, keyin mijoz
+              kartasi bilan yana <strong>10%</strong> chegirma berildi. Kassada qancha to‘laysiz?
+            </p>
+
+            <div class="compare-boxes">
+              <div class="compare-box compare-old">
+                <span class="compare-tag">❌ Quruq formula</span>
+                <code>P = 400 × (1 - 0.25) × (1 - 0.1)</code>
+                <small>Ko‘pchilik «35% tushadi» deb adashadi</small>
+              </div>
+              <div class="compare-box compare-new">
+                <span class="compare-tag">✅ HayotiyFan mantiqi</span>
+                <p>1) Choragi tushadi → 300 ming</p>
+                <p>2) So‘ng o‘ndan biri → <strong>270 ming!</strong></p>
+              </div>
+            </div>
+
+            <div class="showcase-footer">
+              <div class="mini-steps">
+                <span class="mini-step done">1</span>
+                <span class="mini-step-line"></span>
+                <span class="mini-step done">2</span>
+                <span class="mini-step-line"></span>
+                <span class="mini-step active">3</span>
+              </div>
+              <a href="#town-game" class="showcase-link">Dilshod aka bilan gaplashing →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. SHAXSIY PROGRESS PANELI ===================== -->
+    <section class="container progress-banner-wrap" aria-label="Sizning joriy natijangiz">
+      <div class="glass-card progress-banner">
+        <div class="pb-left">
+          <div class="pb-level-icon" id="bannerLevelIcon" aria-hidden="true">👀</div>
+          <div>
+            <div class="pb-greeting">
+              Salom, <strong id="bannerUserName">Mehmon</strong>!
+              <span class="pb-level-pill" id="bannerLevelName">1-daraja · Kuzatuvchi</span>
+            </div>
+            <div class="pb-xp-bar-row">
+              <div class="pb-track">
+                <div class="pb-fill" id="bannerXpFill"></div>
+              </div>
+              <span class="pb-xp-text" id="bannerXpText">0 / 120 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pb-stats">
+          <div class="pb-stat">
+            <strong id="bannerSolvedCount">0 / 48</strong>
+            <span>Yechilgan</span>
+          </div>
+          <div class="pb-stat">
+            <strong id="bannerBadgeCount">0 / 10</strong>
+            <span>Nishonlar</span>
+          </div>
+          <div class="pb-stat">
+            <strong id="bannerStreakCount">1 kun</strong>
+            <span>Seriya</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="bannerOpenProfileBtn">
+          🏅 Kabinet va Sertifikat
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 2.5D «HAYOTIY SHAHARCHA» O‘YIN DUNYOSI ===================== -->
+    <section class="section town-section" id="town-game">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">🏙️ 2.5D Izometrik O‘yin Dunyosi</span>
+          <h2 class="section-title">Hayotiy Shaharcha</h2>
+          <p class="section-subtitle">
+            Personajni <kbd>WASD</kbd> / strelkalar, sichqoncha bilan bosish yoki mobil joystik orqali
+            yurdiring. 6 ta hudud NPC’lariga yaqinlashib, jonli suhbat va kvestlarni oching!
+          </p>
+        </div>
+
+        <!-- Hududlarga tezkor yo‘l va Fullscreen rejimi -->
+        <div class="town-launch-strip">
+          <div class="town-district-bar" id="townDistrictBar" aria-label="Shaharcha hududlari"></div>
+          <button type="button" class="btn btn-primary town-fs-launch-btn" id="townEnterFullscreenBtn">
+            <span>🖥️ To‘liq ekranda o‘ynash</span>
+          </button>
+        </div>
+
+        <div class="glass-card town-stage" id="townStage">
+          <!-- Yuqori HUD -->
+          <div class="town-hud-top">
+            <div class="town-hud-left">
+              <button type="button" class="btn btn-secondary btn-sm town-exit-fs-btn" id="townExitFullscreenBtn" hidden>
+                ← Saytga qaytish
+              </button>
+              <button type="button" class="btn btn-teach btn-sm town-exit-interior-btn" id="townExitInteriorBtn" hidden>
+                🚪 Shaharchaga chiqish
+              </button>
+              <div class="town-hud-chip">
+                <span id="townPlayerAvatarEmoji" aria-hidden="true">🧑‍🎓</span>
+                <div>
+                  <strong id="townPlayerName">Mehmon</strong>
+                  <small id="townLocationLabel">Markaziy maydon</small>
+                </div>
+              </div>
+              <span class="town-scene-badge" id="townSceneBadge">🏙️ Tashqari</span>
+            </div>
+            <div class="town-hud-stats">
+              <span class="town-pill">🗺️ <strong id="townVisitedCount">0 / 6</strong> hudud</span>
+              <span class="town-pill">⭐ <strong id="townTotalXp">0</strong> XP</span>
+              <button type="button" class="btn-ghost-sm" id="townRecenterBtn" title="Markazga qaytish">
+                ⌖ Markaz
+              </button>
+              <button type="button" class="btn-ghost-sm town-fs-inline-btn" id="townToggleFsBtn" title="To‘liq ekran rejimi">
+                ⛶ To‘liq ekran
+              </button>
+            </div>
+          </div>
+
+          <!-- 2.5D HTML5 Canvas -->
+          <div class="town-canvas-wrap" id="townCanvasWrap">
+            <canvas id="townCanvas" width="1280" height="720"
+              aria-label="Hayotiy Shaharcha 2.5D izometrik xaritasi"></canvas>
+
+            <!-- Binoga kirish/chiqish o‘tish pardasi -->
+            <div class="town-transition-veil" id="townTransitionVeil" aria-hidden="true">
+              <span class="town-transition-label" id="townTransitionLabel">🚪 Kirilmoqda...</span>
+            </div>
+
+            <!-- Tanga / XP uchish animatsiya qatlami -->
+            <div class="town-fx-layer" id="townFxLayer" aria-hidden="true"></div>
+
+            <!-- Yaqin bino eshigi / NPC bilan suhbat tugmasi -->
+            <button type="button" class="town-interact-btn" id="townInteractBtn" hidden>
+              <span id="townInteractEmoji" aria-hidden="true">🚪</span>
+              <span id="townInteractText">Ichkariga kirish</span>
+              <kbd>E</kbd>
+            </button>
+
+            <!-- Mobil virtual joystik -->
+            <div class="mobile-joystick" id="mobileJoystick" aria-label="Mobil harakat joystigi">
+              <div class="joystick-base" id="joystickBase">
+                <div class="joystick-knob" id="joystickKnob"></div>
+              </div>
+            </div>
+
+            <!-- To‘liq ekranda ochiq turadigan ixcham xarita-panel -->
+            <div class="town-fs-quickbar" id="townFsQuickbar" aria-label="Tezkor bino tanlash"></div>
+          </div>
+
+          <!-- Pastki boshqaruv ishorasi -->
+          <div class="town-hud-bottom">
+            <span class="town-hint">
+              🎮 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Strelkalar — yurish ·
+              🖱️ Bino eshigiga bosish — ichkariga kirish ·
+              <kbd>E</kbd> — harakat / suhbat
+            </span>
+            <span class="town-hint-status" id="townHintStatus">Istalgan binoning eshigiga yaqinlashib ichkariga kiring!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. JONLI RENDER QILINADIGAN LABORATORIYA ===================== -->
+    <section class="section section-tinted simulators-section" id="labs">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">🔬 Jonli Canvas Laboratoriya · Real vaqt animatsiyasi</span>
+          <h2 class="section-title">Interaktiv Tajriba Xonalari</h2>
+          <p class="section-subtitle">
+            O‘lcham, quvvat, harorat yoki sarmoyani o‘zgartiring — barcha natija real vaqtda
+            animatsiyali Canvas stendlarida jonlanadi! Har bir xona uchun <strong>+10 XP</strong>.
+          </p>
+        </div>
+
+        <!-- 4 ta laboratoriya tablari -->
+        <div class="sim-tabs" role="tablist" aria-label="Jonli laboratoriyalar">
+          <button type="button" class="sim-tab active" role="tab" aria-selected="true" data-lab="electric">
+            <span class="sim-tab-icon" aria-hidden="true">⚡</span>
+            <span class="sim-tab-text">
+              <strong>Elektr va Quvvat</strong>
+              <small>Hisoblagich va lampa</small>
+            </span>
+            <span class="sim-done-dot" id="labDotElectric" hidden>✓</span>
+          </button>
+
+          <button type="button" class="sim-tab" role="tab" aria-selected="false" data-lab="chemistry">
+            <span class="sim-tab-icon" aria-hidden="true">🧪</span>
+            <span class="sim-tab-text">
+              <strong>Kimyo Reaksiya</strong>
+              <small>Kolba, pufakcha va harorat</small>
+            </span>
+            <span class="sim-done-dot" id="labDotChemistry" hidden>✓</span>
+          </button>
+
+          <button type="button" class="sim-tab" role="tab" aria-selected="false" data-lab="geometry">
+            <span class="sim-tab-icon" aria-hidden="true">📐</span>
+            <span class="sim-tab-text">
+              <strong>Geometriya 3D</strong>
+              <small>Jonli xona maketi</small>
+            </span>
+            <span class="sim-done-dot" id="labDotGeometry" hidden>✓</span>
+          </button>
+
+          <button type="button" class="sim-tab" role="tab" aria-selected="false" data-lab="finance">
+            <span class="sim-tab-icon" aria-hidden="true">📈</span>
+            <span class="sim-tab-text">
+              <strong>Moliya va Foiz</strong>
+              <small>Sarmoya o‘sish grafigi</small>
+            </span>
+            <span class="sim-done-dot" id="labDotFinance" hidden>✓</span>
+          </button>
+        </div>
+
+        <div class="glass-card sim-workbench">
+          <!-- ===== A) ELEKTR VA QUVVAT STENDI ===== -->
+          <div class="sim-panel" id="labPanelElectric" role="tabpanel">
+            <div class="sim-mode-row">
+              <div class="preset-row">
+                <span class="preset-label">Qurilma:</span>
+                <button type="button" class="preset-chip" data-lab-elec-preset="12,6,LED lampa">LED lampa (12 W)</button>
+                <button type="button" class="preset-chip" data-lab-elec-preset="100,6,Oddiy lampa">Oddiy lampa (100 W)</button>
+                <button type="button" class="preset-chip" data-lab-elec-preset="150,24,Muzlatkich">Muzlatkich (150 W)</button>
+                <button type="button" class="preset-chip" data-lab-elec-preset="1200,5,Konditsioner">Konditsioner (1200 W)</button>
+                <button type="button" class="preset-chip" data-lab-elec-preset="2000,4,Isitkich">Isitkich (2000 W)</button>
+              </div>
+              <span class="sim-xp-note">+10 XP bonus</span>
+            </div>
+
+            <div class="lab-layout">
+              <div class="lab-canvas-card">
+                <canvas id="labElectricCanvas" width="560" height="320"
+                  aria-label="Elektr hisoblagichi va lampa animatsiyasi"></canvas>
+                <div class="lab-canvas-caption" id="labElectricCaption">Quvvat oshgani sayin hisoblagich tezlashadi va yorqinlik o‘zgaradi</div>
+              </div>
+
+              <div class="sim-inputs">
+                <label class="sim-field">
+                  <span>Qurilma quvvati (W): <strong id="labElecWattsVal">1200 W</strong></span>
+                  <input type="range" id="labElecWatts" min="5" max="3000" step="5" value="1200" />
+                </label>
+
+                <label class="sim-field">
+                  <span>Kuniga ishlash vaqti: <strong id="labElecHoursVal">5 soat</strong></span>
+                  <input type="range" id="labElecHours" min="0.5" max="24" step="0.5" value="5" />
+                </label>
+
+                <div class="sim-two-col">
+                  <label class="sim-field">
+                    <span>Oyiga necha kun</span>
+                    <input type="number" id="labElecDays" value="30" min="1" max="31" />
+                  </label>
+                  <label class="sim-field">
+                    <span>1 kVt·s narxi (so‘m)</span>
+                    <input type="number" id="labElecTariff" value="600" min="100" step="50" />
+                  </label>
+                </div>
+
+                <div class="sim-output" id="labElectricOutput" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== B) KIMYO REAKSIYA KOLBASI ===== -->
+          <div class="sim-panel" id="labPanelChemistry" role="tabpanel" hidden>
+            <div class="sim-mode-row">
+              <div class="preset-row">
+                <span class="preset-label">Tajriba:</span>
+                <button type="button" class="preset-chip" data-lab-chem-preset="4,72,58,Limon + Soda">Limon + Soda</button>
+                <button type="button" class="preset-chip" data-lab-chem-preset="2,85,78,Sirka + Quyqa">Sirka + Quyqa</button>
+                <button type="button" class="preset-chip" data-lab-chem-preset="1,96,90,Xlor + Sirka (XAVFLI!)">Xlor + Sirka ⚠️</button>
+                <button type="button" class="preset-chip" data-lab-chem-preset="7,12,20,Sof suv">Sof suv</button>
+                <button type="button" class="preset-chip" data-lab-chem-preset="11,45,42,Sovun + Qattiq suv">Sovun + Qattiq suv</button>
+              </div>
+              <span class="sim-xp-note">+10 XP bonus</span>
+            </div>
+
+            <div class="lab-layout">
+              <div class="lab-canvas-card">
+                <canvas id="labChemistryCanvas" width="560" height="320"
+                  aria-label="Kimyo reaksiya kolbasi animatsiyasi"></canvas>
+                <div class="lab-canvas-caption" id="labChemCaption">pH, harorat va reaksiya tezligini sozlang</div>
+              </div>
+
+              <div class="sim-inputs">
+                <label class="sim-field">
+                  <span>Muhit (pH darajasi): <strong id="labChemPhVal">4.0 (Kislotali)</strong></span>
+                  <input type="range" id="labChemPh" min="1" max="14" step="0.5" value="4" />
+                </label>
+
+                <label class="sim-field">
+                  <span>Reaksiya jadalligi (pufakchalar): <strong id="labChemIntVal">72%</strong></span>
+                  <input type="range" id="labChemIntensity" min="0" max="100" step="2" value="72" />
+                </label>
+
+                <label class="sim-field">
+                  <span>Harorat (°C): <strong id="labChemTempVal">58 °C</strong></span>
+                  <input type="range" id="labChemTemp" min="5" max="100" step="1" value="58" />
+                </label>
+
+                <div class="sim-output" id="labChemOutput" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== C) GEOMETRIYA 3D-MAKETI ===== -->
+          <div class="sim-panel" id="labPanelGeometry" role="tabpanel" hidden>
+            <div class="sim-mode-row">
+              <button type="button" class="mode-pill active" data-lab-geo-mode="wallpaper">🧱 Oboy (devorlar)</button>
+              <button type="button" class="mode-pill" data-lab-geo-mode="tile">⬛ Kafel (pol)</button>
+              <div class="preset-row">
+                <button type="button" class="preset-chip" data-lab-geo-preset="4,3,2.7">Yotoqxona 4×3</button>
+                <button type="button" class="preset-chip" data-lab-geo-preset="6,4.5,3">Mehmonxona 6×4.5</button>
+                <button type="button" class="preset-chip" data-lab-geo-preset="3,2.2,2.5">Hammom 3×2.2</button>
+              </div>
+              <span class="sim-xp-note">+10 XP bonus</span>
+            </div>
+
+            <div class="lab-layout">
+              <div class="lab-canvas-card">
+                <canvas id="labGeometryCanvas" width="560" height="320"
+                  aria-label="Geometriya 3D xona maketi"></canvas>
+                <div class="lab-canvas-caption">Slayderlarni suring — 3D maket real vaqtda kengayadi, torayadi va aylanadi</div>
+              </div>
+
+              <div class="sim-inputs">
+                <label class="sim-field">
+                  <span>Xona uzunligi: <strong id="labGeoLenVal">4.0 m</strong></span>
+                  <input type="range" id="labGeoLen" min="2" max="10" step="0.2" value="4" />
+                </label>
+
+                <label class="sim-field">
+                  <span>Xona eni: <strong id="labGeoWidVal">3.0 m</strong></span>
+                  <input type="range" id="labGeoWid" min="2" max="8" step="0.2" value="3" />
+                </label>
+
+                <div class="sim-two-col">
+                  <label class="sim-field">
+                    <span>Shift balandligi: <strong id="labGeoHeiVal">2.7 m</strong></span>
+                    <input type="range" id="labGeoHei" min="2.2" max="4.5" step="0.1" value="2.7" />
+                  </label>
+                  <label class="sim-field">
+                    <span>Ko‘rish burchagi: <strong id="labGeoRotVal">35°</strong></span>
+                    <input type="range" id="labGeoRot" min="15" max="75" step="1" value="35" />
+                  </label>
+                </div>
+
+                <div class="sim-output" id="labGeoOutput" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== D) MOLIYA VA FOIZ GRAFIGI ===== -->
+          <div class="sim-panel" id="labPanelFinance" role="tabpanel" hidden>
+            <div class="sim-mode-row">
+              <div class="preset-row">
+                <span class="preset-label">Ssenariy:</span>
+                <button type="button" class="preset-chip" data-lab-fin-preset="5000000,500000,18,10,10">Omonat (18%)</button>
+                <button type="button" class="preset-chip" data-lab-fin-preset="10000000,1000000,22,12,10">Biznes o‘sish (22%)</button>
+                <button type="button" class="preset-chip" data-lab-fin-preset="10000000,0,0,10,10">Yostiq tagida (0%)</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="labFinReplayBtn">▶ Animatsiyani qayta qo‘yish</button>
+              <span class="sim-xp-note">+10 XP bonus</span>
+            </div>
+
+            <div class="lab-layout">
+              <div class="lab-canvas-card">
+                <canvas id="labFinanceCanvas" width="560" height="320"
+                  aria-label="Moliya va murakkab foiz o‘sish grafigi"></canvas>
+                <div class="lab-canvas-caption">Yillar davomida sarmoya, kiritilgan pul va inflyatsiya ta’sirini solishtiring</div>
+              </div>
+
+              <div class="sim-inputs">
+                <div class="sim-two-col">
+                  <label class="sim-field">
+                    <span>Boshlang‘ich (mln so‘m)</span>
+                    <input type="number" id="labFinStart" value="5000000" min="0" step="1000000" />
+                  </label>
+                  <label class="sim-field">
+                    <span>Oylik qo‘shimcha (so‘m)</span>
+                    <input type="number" id="labFinMonthly" value="500000" min="0" step="100000" />
+                  </label>
+                </div>
+
+                <label class="sim-field">
+                  <span>Yillik foiz: <strong id="labFinRateVal">18%</strong></span>
+                  <input type="range" id="labFinRate" min="0" max="40" step="1" value="18" />
+                </label>
+
+                <div class="sim-two-col">
+                  <label class="sim-field">
+                    <span>Muddat: <strong id="labFinYearsVal">10 yil</strong></span>
+                    <input type="range" id="labFinYears" min="2" max="25" step="1" value="10" />
+                  </label>
+                  <label class="sim-field">
+                    <span>Inflyatsiya: <strong id="labFinInflVal">10%</strong></span>
+                    <input type="range" id="labFinInfl" min="0" max="25" step="1" value="10" />
+                  </label>
+                </div>
+
+                <div class="sim-output" id="labFinOutput" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. «NIMAGA KERAK?» (KASBLAR) BO‘LIMI ===================== -->
+    <section class="section" id="why-needed">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">🎯 Kasblar va hayotiy rollar</span>
+          <h2 class="section-title">Fanlar aslida kimga va nimaga kerak?</h2>
+          <p class="section-subtitle">
+            Maktab darsligi daftar ichida qolib ketmasligi kerak. Har bir kasb va oddiy kundalik
+            rolingizda 8 ta fan pulingiz, vaqtingiz va sog‘lig‘ingizni qanday asrashini ko‘ring.
+          </p>
+        </div>
+
+        <div class="professions-grid" id="professionsGrid"></div>
+        <div class="glass-card profession-spotlight" id="professionSpotlight" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. FANLAR KATALOGI (8 TA FAN FAOL) ===================== -->
+    <section class="section section-tinted" id="subjects">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">📚 O‘quv yo‘nalishlari</span>
+          <h2 class="section-title">Barcha 8 ta fan to‘liq ishlamoqda</h2>
+          <p class="section-subtitle">
+            Har bir fanda 6 tadan real hayotiy ssenariy — Bozor, Oshxona, Ta’mir, Salomatlik,
+            Moliya hamda Avto va Yo‘l hududlarida.
+          </p>
+        </div>
+
+        <div class="subjects-grid" id="subjectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 7. INTERAKTIV «HAYOTIY KVEST» OYNASI ===================== -->
+    <section class="section quest-section" id="quest-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">🧭 Amaliy mashg‘ulot · 48 ta hayotiy vaziyat</span>
+          <h2 class="section-title">Interaktiv «Hayotiy Kvest»</h2>
+          <p class="section-subtitle">
+            Fan yoki hayotiy hududni tanlang, qidiruvdan foydalaning va klaviaturada
+            <kbd>1</kbd>–<kbd>4</kbd> hamda <kbd>Enter</kbd> tugmalari bilan tezkor yeching!
+          </p>
+        </div>
+
+        <!-- Qidiruv va ikki qatorli aqlli filtr paneli -->
+        <div class="glass-card quest-filter-panel">
+          <div class="quest-search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="questSearchInput"
+                placeholder="Ssenariy qidirish (masalan: chegirma, AI, inflyatsiya, xlor, FOMO)..."
+                aria-label="Kvest ssenariylarini qidirish" />
+              <button type="button" class="search-clear-btn" id="questSearchClear" aria-label="Qidiruvni tozalash" hidden>
+                ✕
+              </button>
+            </div>
+            <span class="filter-count-pill" id="questFilterCount">48 / 48 ta vaziyat</span>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-row-label">Fan:</span>
+            <div class="filter-chips" id="questSubjectFilters" role="group" aria-label="Fan bo‘yicha filtr"></div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-row-label">Hudud:</span>
+            <div class="filter-chips" id="questEnvFilters" role="group" aria-label="Hayotiy hudud bo‘yicha filtr"></div>
+          </div>
+        </div>
+
+        <!-- Asosiy Kvest Oynasi -->
+        <div class="glass-card quest-arena" id="questArena">
+          <div class="quest-topbar">
+            <div class="quest-progress-wrap">
+              <div class="quest-progress-meta">
+                <span class="quest-step-counter" id="questStepCounter">1 / 48-vaziyat</span>
+                <span class="quest-subject-tag" id="questSubjectTag">📐 Matematika · Bozor</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                id="questProgressBarWrap">
+                <div class="progress-fill" id="questProgressFill"></div>
+              </div>
+            </div>
+
+            <div class="quest-stats-group">
+              <div class="stat-chip stat-streak" title="Ketma-ket to‘g‘ri javoblar">
+                <span aria-hidden="true">🔥</span>
+                <strong id="questStreak">0</strong>
+              </div>
+              <div class="stat-chip stat-score" title="Umumiy to‘plangan XP">
+                <span aria-hidden="true">⭐</span>
+                <strong id="questScore">0</strong>
+                <span>XP</span>
+              </div>
+              <button type="button" class="btn-ghost-sm" id="resetQuestBtn" title="Tanlangan ro‘yxatni boshidan ko‘rish">
+                ↺ Qayta
+              </button>
+            </div>
+          </div>
+
+          <div class="quest-stations" id="questStations" aria-label="Kvest bosqichlari"></div>
+
+          <div class="quest-empty" id="questEmptyState" hidden>
+            <div class="empty-emoji" aria-hidden="true">🔎</div>
+            <h3>Mos ssenariy topilmadi</h3>
+            <p>Qidiruv so‘zini o‘zgartiring yoki barcha filtrlarni tozalab ko‘ring.</p>
+            <button type="button" class="btn btn-primary" id="clearAllFiltersBtn">
+              Barcha vaziyatlarni ko‘rsatish
+            </button>
+          </div>
+
+          <div class="quest-body" id="questBody">
+            <div class="station-banner">
+              <span class="station-emoji" id="stationEmoji" aria-hidden="true">🧥</span>
+              <div class="station-meta">
+                <div class="station-badges-line">
+                  <span class="station-place" id="stationPlace">Bozor · Kiyim-kechak do‘koni</span>
+                  <span class="station-solved-pill" id="stationSolvedPill" hidden>✓ Yechilgan</span>
+                </div>
+                <h3 class="station-title" id="stationTitle">Yuklanmoqda...</h3>
+              </div>
+            </div>
+
+            <!-- ixtiyoriy admin yuklagan rasm -->
+            <div class="quest-custom-media" id="questCustomMedia" hidden>
+              <img id="questCustomImage" src="" alt="Kvest illyustratsiyasi" />
+            </div>
+
+            <p class="quest-scenario" id="questScenario"></p>
+            <p class="quest-question" id="questQuestion"></p>
+
+            <div class="options-grid" id="optionsGrid" role="radiogroup" aria-label="Javob variantlari"></div>
+
+            <div class="quest-controls" id="questControls">
+              <button type="button" class="btn btn-teach" id="teachMeBtn">
+                <span aria-hidden="true">💡</span>
+                <span>Bilmayman, o‘rgating</span>
+              </button>
+              <span class="controls-hint">
+                <kbd>1</kbd>–<kbd>4</kbd> variant · <kbd>Enter</kbd> keyingi · To‘g‘ri: <strong>+20 XP</strong> · O‘rganish: <strong>+5 XP</strong>
+              </span>
+            </div>
+
+            <div class="feedback-panel feedback-success" id="successPanel" hidden aria-live="polite">
+              <div class="feedback-header">
+                <span class="feedback-badge">🎉 Barakalla! <span id="earnedPointsText">+20 XP</span></span>
+                <h4 class="feedback-title" id="successTitle">To‘g‘ri topdingiz!</h4>
+              </div>
+              <p class="feedback-message" id="successMessage"></p>
+
+              <div class="fun-fact-box">
+                <span class="fun-fact-label">🧠 Qiziqarli hayotiy fakt</span>
+                <p id="funFactText"></p>
+              </div>
+
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-primary" id="nextFromSuccessBtn">
+                  Keyingi vaziyatga o‘tish →
+                </button>
+              </div>
+            </div>
+
+            <div class="feedback-panel feedback-tutor" id="tutorPanel" hidden aria-live="polite">
+              <div class="feedback-header">
+                <span class="tutor-badge" id="tutorBadge">🎓 Bilmasangiz — o‘rgatamiz</span>
+                <h4 class="feedback-title" id="tutorTitle">Formulasiz, oddiy hayotiy mantiq (3 bosqich)</h4>
+                <p class="tutor-subnote" id="tutorSubnote"></p>
+              </div>
+
+              <div class="tutor-steps-list" id="tutorStepsList"></div>
+
+              <div class="tutor-actions" id="tutorActions">
+                <button type="button" class="btn btn-secondary" id="revealNextStepBtn">
+                  Keyingi bosqichni ochish →
+                </button>
+                <button type="button" class="btn-ghost-sm" id="revealAllStepsBtn">
+                  Barcha bosqichlarni ko‘rish
+                </button>
+                <button type="button" class="btn btn-primary" id="nextFromTutorBtn" hidden>
+                  Tushunarli! Keyingi vaziyat →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quest-summary" id="questSummary" hidden aria-live="polite">
+            <div class="summary-trophy" aria-hidden="true">🏆</div>
+            <span class="summary-rank-badge" id="summaryRankBadge">Daraja: Aqlli Xaridor</span>
+            <h3 class="summary-title">Tabriklaymiz! Tanlangan kvestlarni yakunladingiz</h3>
+            <p class="summary-desc" id="summaryDesc"></p>
+
+            <div class="summary-stats">
+              <div class="summary-stat-card">
+                <strong id="summaryTotalScore">0 XP</strong>
+                <span>Jami XP</span>
+              </div>
+              <div class="summary-stat-card">
+                <strong id="summaryCorrectCount">0 / 48</strong>
+                <span>Mustaqil topilgan</span>
+              </div>
+              <div class="summary-stat-card">
+                <strong id="summaryLearnedCount">0</strong>
+                <span>O‘rganilgan mantiq</span>
+              </div>
+            </div>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="openCertFromSummaryBtn">
+                📜 Sertifikatni ko‘rish va ulashish
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="restartQuestBtn">
+                ↺ Qayta boshlash
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="copyResultBtn">
+                📋 Natijani nusxalash
+              </button>
+            </div>
+            <p class="copy-toast" id="copyToast" hidden>Natija nusxalandi!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== NPC KOMIKS / VIZUAL NOVELLA DIALOGI ===================== -->
+  <div class="modal-backdrop npc-vn-backdrop" id="npcDialogModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="npcDialogName">
+    <div class="npc-fx-burst" id="npcFxBurst" aria-hidden="true"></div>
+    <div class="glass-card modal-card modal-card-lg npc-dialog-card comic-vn-card">
+      <button type="button" class="icon-btn modal-close" id="npcDialogCloseBtn" aria-label="Suhbatni yopish">✕</button>
+
+      <div class="npc-dialog-head">
+        <div class="npc-portrait-wrap">
+          <div class="npc-portrait" id="npcDialogPortrait" aria-hidden="true">🧑‍💼</div>
+          <span class="npc-talking-badge" id="npcTalkingBadge">💬 Suhbat</span>
+        </div>
+        <div class="npc-head-info">
+          <div class="npc-meta-row">
+            <span class="modal-badge" id="npcDialogDistrict">🛒 Bozor</span>
+            <span class="npc-progress-pill" id="npcDialogProgress">0 / 8 yechilgan</span>
+          </div>
+          <h3 class="npc-name" id="npcDialogName">Dilshod aka</h3>
+          <p class="npc-role" id="npcDialogRole">Sotuvchi va kassir</p>
+        </div>
+      </div>
+
+      <!-- Shu hududdagi kvest tanlov chiplari -->
+      <div class="npc-quest-strip" id="npcQuestStrip" aria-label="Hududdagi savollar"></div>
+
+      <!-- Komiks suhbat pufakchasi (jonli matn yozilish effekti) -->
+      <div class="npc-speech-box comic-speech-bubble" id="npcSpeechBox" title="Matnni tezkor chiqarish uchun bosing">
+        <div class="npc-speech-head">
+          <span class="npc-subject-chip" id="npcSubjectChip">📐 Matematika</span>
+          <strong id="npcQuestTitle">Savol sarlavhasi</strong>
+          <span class="npc-skip-hint" id="npcTypewriterHint" hidden>▶ Bosib to‘liq ko‘ring</span>
+        </div>
+        <div class="npc-custom-media" id="npcCustomMedia" hidden>
+          <img id="npcCustomImage" src="" alt="Kvest rasmi" />
+        </div>
+        <p class="npc-scenario" id="npcScenario"></p>
+        <p class="npc-question" id="npcQuestion"></p>
+      </div>
+
+      <!-- Variantlar -->
+      <div class="options-grid npc-options-grid" id="npcOptionsGrid" role="radiogroup"
+        aria-label="NPC savoli variantlari"></div>
+
+      <div class="quest-controls" id="npcControls">
+        <button type="button" class="btn btn-teach" id="npcTeachMeBtn">
+          <span aria-hidden="true">💡</span>
+          <span>Bilmayman, o‘rgating</span>
+        </button>
+        <span class="controls-hint">To‘g‘ri: <strong>+20 XP</strong> · O‘rganish: <strong>+5 XP</strong></span>
+      </div>
+
+      <!-- To‘g‘ri javob -->
+      <div class="feedback-panel feedback-success" id="npcSuccessPanel" hidden aria-live="polite">
+        <div class="feedback-header">
+          <span class="feedback-badge">🎉 Barakalla! <span id="npcEarnedXp">+20 XP</span></span>
+          <h4 class="feedback-title">NPC sizdan mamnun!</h4>
+        </div>
+        <p class="feedback-message" id="npcSuccessMsg"></p>
+        <div class="fun-fact-box">
+          <span class="fun-fact-label">🧠 Qiziqarli fakt</span>
+          <p id="npcFunFact"></p>
+        </div>
+        <div class="feedback-actions">
+          <button type="button" class="btn btn-primary" id="npcNextFromSuccessBtn">Keyingi kvest →</button>
+        </div>
+      </div>
+
+      <!-- 3 bosqichli oddiy tushuntirish -->
+      <div class="feedback-panel feedback-tutor" id="npcTutorPanel" hidden aria-live="polite">
+        <div class="feedback-header">
+          <span class="tutor-badge" id="npcTutorBadge">🎓 3 bosqichli xalqona tushuntirish</span>
+          <h4 class="feedback-title">Keling, oddiy hayotiy tilda tushuntiramiz</h4>
+        </div>
+        <div class="tutor-steps-list" id="npcTutorSteps"></div>
+        <div class="tutor-actions">
+          <button type="button" class="btn btn-secondary" id="npcRevealNextBtn">Keyingi bosqichni ochish →</button>
+          <button type="button" class="btn-ghost-sm" id="npcRevealAllBtn">Barchasini ko‘rish</button>
+          <button type="button" class="btn btn-primary" id="npcNextFromTutorBtn" hidden>Tushunarli! Keyingi →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== KIRISH / RO‘YXATDAN O‘TISH MODALI (AUTH) ===================== -->
+  <div class="modal-backdrop" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="glass-card modal-card auth-modal-card">
+      <button type="button" class="icon-btn modal-close" id="authCloseBtn" aria-label="Oyna yopish">✕</button>
+
+      <div class="auth-header">
+        <span class="modal-badge">👤 HayotiyFan Akkaunti</span>
+        <h3 class="modal-title" id="authModalTitle">O‘z natijalaringizni saqlang</h3>
+        <p class="auth-subtitle">Chiqib ketsangiz ham XP, daraja, nishonlar va sertifikatingiz xavfsiz saqlanadi.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-tab="login">Kirish</button>
+        <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="register">Ro‘yxatdan o‘tish</button>
+      </div>
+
+      <div class="auth-alert" id="authAlert" hidden role="alert"></div>
+
+      <!-- Kirish formasi -->
+      <form class="auth-form" id="loginForm" autocomplete="on">
+        <label class="sim-field">
+          <span>Username (login)</span>
+          <input type="text" id="loginUsername" required placeholder="masalan: aziz2026" autocomplete="username" />
+        </label>
+        <label class="sim-field">
+          <span>Parol</span>
+          <input type="password" id="loginPassword" required placeholder="Parolingiz" autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn btn-primary auth-submit">Kirish →</button>
+      </form>
+
+      <!-- Ro‘yxatdan o‘tish formasi -->
+      <form class="auth-form" id="registerForm" hidden autocomplete="on">
+        <label class="sim-field">
+          <span>To‘liq ismingiz</span>
+          <input type="text" id="regName" required maxlength="30" placeholder="masalan: Azizbek Karimov" />
+        </label>
+        <label class="sim-field">
+          <span>Username (lotin harf va raqam)</span>
+          <input type="text" id="regUsername" required minlength="3" maxlength="20" placeholder="masalan: azizbek"
+            autocomplete="username" />
+        </label>
+        <label class="sim-field">
+          <span>Parol (kamida 4 ta belgi)</span>
+          <input type="password" id="regPassword" required minlength="4" placeholder="Kamida 4 ta belgi"
+            autocomplete="new-password" />
+        </label>
+
+        <div class="sim-field">
+          <span>O‘yin avataringizni tanlang:</span>
+          <div class="avatar-picker-grid" id="regAvatarPicker"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit">Ro‘yxatdan o‘tish va boshlash →</button>
+      </form>
+
+      <div class="auth-guest-row">
+        <button type="button" class="btn-ghost-sm" id="continueAsGuestBtn">
+          👤 Mehmon (Guest) sifatida davom etish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SHAXSIY KABINET VA SERTIFIKAT MODALI ===================== -->
+  <div class="modal-backdrop" id="profileModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="profileModalTitle">
+    <div class="glass-card modal-card modal-card-lg">
+      <button type="button" class="icon-btn modal-close" id="profileCloseBtn" aria-label="Kabinetni yopish">✕</button>
+
+      <div class="profile-modal-head">
+        <div class="profile-avatar-lg" id="profileAvatarLg" aria-hidden="true">M</div>
+        <div class="profile-head-meta">
+          <div class="profile-head-badges">
+            <span class="modal-badge" id="profileLevelBadge">1-daraja · Kuzatuvchi</span>
+            <span class="profile-account-tag" id="profileAccountTag">Mehmon rejimi</span>
+          </div>
+          <h3 class="modal-title" id="profileModalTitle">Shaxsiy Kabinet</h3>
+          <div class="profile-name-editor">
+            <input type="text" id="profileNameInput" maxlength="28" placeholder="Ismingizni kiriting..."
+              aria-label="Foydalanuvchi ismi" />
+            <button type="button" class="btn btn-primary btn-sm" id="profileNameSaveBtn">Saqlash</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="profileAuthSwitchBtn">Kirish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avatar almashtirish -->
+      <div class="profile-section-block">
+        <h4 class="profile-block-title">Avataringiz</h4>
+        <div class="avatar-picker-grid avatar-picker-compact" id="profileAvatarPicker"></div>
+      </div>
+
+      <!-- Asosiy ko‘rsatkichlar -->
+      <div class="profile-stats-grid">
+        <div class="pstat-box">
+          <strong id="profileTotalXp">0 XP</strong>
+          <span>Jami XP</span>
+        </div>
+        <div class="pstat-box">
+          <strong id="profileStreak">1 kun</strong>
+          <span>Kunlik seriya</span>
+        </div>
+        <div class="pstat-box">
+          <strong id="profileBestStreak">0</strong>
+          <span>Eng yaxshi seriya</span>
+        </div>
+        <div class="pstat-box">
+          <strong id="profileSolvedTotal">0 / 48</strong>
+          <span>Yechilgan kvest</span>
+        </div>
+      </div>
+
+      <!-- Keyingi darajaga progress -->
+      <div class="profile-level-progress">
+        <div class="plp-meta">
+          <span id="profileNextLevelLabel">2-darajagacha (Aqlli Xaridor)</span>
+          <strong id="profileXpRatio">0 / 120 XP</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="profileXpFill"></div>
+        </div>
+      </div>
+
+      <!-- 8 ta fan bo‘yicha natija -->
+      <div class="profile-section-block">
+        <h4 class="profile-block-title">Fanlar bo‘yicha natijalar</h4>
+        <div class="subject-progress-grid" id="profileSubjectProgress"></div>
+      </div>
+
+      <!-- 10 ta yutuq nishonlari -->
+      <div class="profile-section-block">
+        <h4 class="profile-block-title">Yutuq nishonlari (<span id="profileBadgesCount">0 / 10</span>)</h4>
+        <div class="badges-grid" id="profileBadgesGrid"></div>
+      </div>
+
+      <!-- Ulashish uchun Sertifikat / Karta -->
+      <div class="profile-section-block">
+        <h4 class="profile-block-title">Ulashish uchun Sertifikat Kartasi</h4>
+        <div class="certificate-card" id="certificateCard">
+          <div class="cert-glow" aria-hidden="true"></div>
+          <div class="cert-header">
+            <span class="cert-brand">Hayotiy<strong>Fan</strong></span>
+            <span class="cert-id" id="certId">ID: HF-2026</span>
+          </div>
+          <p class="cert-kicker">AMALIY MANTIQ SERTIFIKATI</p>
+          <h5 class="cert-name" id="certName">Mehmon</h5>
+          <p class="cert-level" id="certLevel">1-daraja · Kuzatuvchi</p>
+          <div class="cert-metrics">
+            <div><strong id="certXp">0 XP</strong><span>Ball</span></div>
+            <div><strong id="certSolved">0 / 48</strong><span>Vaziyat</span></div>
+            <div><strong id="certBadges">0 / 10</strong><span>Nishon</span></div>
+            <div><strong id="certStreak">1 kun</strong><span>Seriya</span></div>
+          </div>
+          <div class="cert-footer">
+            <span id="certDate">2026-yil</span>
+            <span>hayotiyfan.uz</span>
+          </div>
+        </div>
+
+        <div class="cert-actions">
+          <button type="button" class="btn btn-primary" id="copyCertificateBtn">
+            📋 Natijani nusxalash
+          </button>
+          <button type="button" class="btn btn-secondary" id="downloadCertificateBtn">
+            🖼️ PNG rasm yuklab olish
+          </button>
+          <span class="cert-copy-msg" id="certCopyMsg" hidden>✅ Nusxalandi!</span>
+        </div>
+      </div>
+
+      <!-- Xotirani tozalash -->
+      <div class="profile-danger-zone">
+        <button type="button" class="btn-ghost-sm" id="resetAllDataBtn">
+          🗑️ Joriy progressni tozalash
+        </button>
+        <div class="confirm-inline" id="resetConfirmBox" hidden>
+          <span>Aniq o‘chirilsinmi?</span>
+          <button type="button" class="btn-danger-sm" id="confirmResetYesBtn">Ha, tozalash</button>
+          <button type="button" class="btn-ghost-sm" id="confirmResetNoBtn">Bekor qilish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAXFIY ADMIN PANEL (Ctrl + Shift + A) ===================== -->
+  <div class="modal-backdrop" id="adminModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="adminModalTitle">
+    <div class="glass-card modal-card modal-card-xl admin-modal-card">
+      <button type="button" class="icon-btn modal-close" id="adminCloseBtn" aria-label="Admin panelni yopish">✕</button>
+
+      <!-- Kirish darvozasi (SHA-256) -->
+      <div id="adminLoginView" class="admin-login-view">
+        <span class="modal-badge">🔐 Himoyalangan Hudud · SHA-256</span>
+        <h3 class="modal-title" id="adminModalTitle">Maxfiy Admin Panel</h3>
+        <p class="auth-subtitle">Tizim boshqaruvi, kontent qo‘shish va statistika uchun login va parolni kiriting.</p>
+
+        <div class="auth-alert" id="adminLoginAlert" hidden role="alert"></div>
+
+        <form id="adminLoginForm" class="auth-form">
+          <label class="sim-field">
+            <span>Admin Login</span>
+            <input type="text" id="adminLoginUser" required placeholder="Login" autocomplete="off" />
+          </label>
+          <label class="sim-field">
+            <span>Admin Parol</span>
+            <input type="password" id="adminLoginPass" required placeholder="Parol" autocomplete="off" />
+          </label>
+          <button type="submit" class="btn btn-primary auth-submit">🔓 Kirish</button>
+        </form>
+      </div>
+
+      <!-- Boshqaruv paneli -->
+      <div id="adminDashboardView" hidden>
+        <div class="admin-dash-head">
+          <div>
+            <span class="modal-badge">🛡️ HayotiyFan Admin</span>
+            <h3 class="modal-title">Boshqaruv Paneli</h3>
+          </div>
+          <div class="admin-head-actions">
+            <span class="admin-status-pill" id="adminStatusPill">● Faol sessiya</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="adminLogoutBtn">Chiqish</button>
+          </div>
+        </div>
+
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-admin-tab="stats">📊 Statistika</button>
+          <button type="button" class="admin-tab" data-admin-tab="subjects">📚 Fan qo‘shish</button>
+          <button type="button" class="admin-tab" data-admin-tab="quests">❓ Savol qo‘shish</button>
+          <button type="button" class="admin-tab" data-admin-tab="npcs">🧑‍💼 NPC rasmlari</button>
+          <button type="button" class="admin-tab" data-admin-tab="json">💾 JSON &amp; Zaxira</button>
+          <button type="button" class="admin-tab" data-admin-tab="security">🔑 Parol</button>
+        </div>
+
+        <div class="auth-alert admin-feedback" id="adminFeedback" hidden role="status"></div>
+
+        <!-- TAB 1: STATISTIKA -->
+        <div class="admin-tab-panel" id="adminPanelStats">
+          <div class="profile-stats-grid" id="adminStatsGrid"></div>
+          <div class="admin-split-grid">
+            <div class="admin-box">
+              <h4>Fanlar bo‘yicha kvestlar soni</h4>
+              <div id="adminSubjectBars" class="admin-bars-list"></div>
+            </div>
+            <div class="admin-box">
+              <h4>Ro‘yxatdan o‘tgan foydalanuvchilar</h4>
+              <div id="adminUsersList" class="admin-users-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: YANGI FAN QO‘SHISH -->
+        <div class="admin-tab-panel" id="adminPanelSubjects" hidden>
+          <form id="adminAddSubjectForm" class="admin-form">
+            <div class="sim-two-col">
+              <label class="sim-field">
+                <span>Fan nomi</span>
+                <input type="text" id="newSubName" required placeholder="masalan: Astronomiya" />
+              </label>
+              <label class="sim-field">
+                <span>Emoji / Ikonka</span>
+                <input type="text" id="newSubIcon" required value="🔭" maxlength="4" />
+              </label>
+            </div>
+            <div class="sim-two-col">
+              <label class="sim-field">
+                <span>Aksent rangi</span>
+                <input type="color" id="newSubColor" value="#8b5cf6" />
+              </label>
+              <label class="sim-field">
+                <span>Mavzular (vergul bilan ajrating)</span>
+                <input type="text" id="newSubTopics" placeholder="Quyosh tizimi, Yulduzlar, Oy fazalari" />
+              </label>
+            </div>
+            <label class="sim-field">
+              <span>Qisqa tavsif</span>
+              <textarea id="newSubDesc" rows="2" required placeholder="Bu fan kundalik hayotda nimaga kerak?"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">➕ Fanni qo‘shish</button>
+          </form>
+
+          <div class="admin-box">
+            <h4>Qo‘shilgan maxsus fanlar</h4>
+            <div id="adminCustomSubjectsList" class="admin-items-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: YANGI SAVOL / KVEST QO‘SHISH -->
+        <div class="admin-tab-panel" id="adminPanelQuests" hidden>
+          <form id="adminAddQuestForm" class="admin-form">
+            <div class="sim-two-col">
+              <label class="sim-field">
+                <span>Fan</span>
+                <select id="newQSubject" required></select>
+              </label>
+              <label class="sim-field">
+                <span>Hudud</span>
+                <select id="newQEnv" required></select>
+              </label>
+            </div>
+
+            <div class="sim-two-col">
+              <label class="sim-field">
+                <span>Sarlavha</span>
+                <input type="text" id="newQTitle" required placeholder="masalan: Chegirma kartasi siri" />
+              </label>
+              <label class="sim-field">
+                <span>Qisqa belgi (chip uchun)</span>
+                <input type="text" id="newQShort" maxlength="16" placeholder="Karta siri" />
+              </label>
+            </div>
+
+            <label class="sim-field">
+              <span>Hayotiy ssenariy</span>
+              <textarea id="newQScenario" rows="2" required placeholder="Vaziyatni tasvirlang..."></textarea>
+            </label>
+
+            <label class="sim-field">
+              <span>Savol matni</span>
+              <input type="text" id="newQQuestion" required placeholder="Foydalanuvchiga beriladigan savol..." />
+            </label>
+
+            <div class="sim-two-col">
+              <label class="sim-field"><span>Variant A</span><input type="text" id="newQOpt0" required /></label>
+              <label class="sim-field"><span>Variant B</span><input type="text" id="newQOpt1" required /></label>
+              <label class="sim-field"><span>Variant C</span><input type="text" id="newQOpt2" required /></label>
+              <label class="sim-field"><span>Variant D</span><input type="text" id="newQOpt3" required /></label>
+            </div>
+
+            <div class="sim-two-col">
+              <label class="sim-field">
+                <span>To‘g‘ri javob</span>
+                <select id="newQCorrect">
+                  <option value="0">A varianti</option>
+                  <option value="1">B varianti</option>
+                  <option value="2">C varianti</option>
+                  <option value="3">D varianti</option>
+                </select>
+              </label>
+              <label class="sim-field">
+                <span>Emoji</span>
+                <input type="text" id="newQEmoji" value="💡" maxlength="4" />
+              </label>
+            </div>
+
+            <div class="sim-two-col">
+              <label class="sim-field">
+                <span>To‘g‘ri javob xabari</span>
+                <input type="text" id="newQSuccess" placeholder="Barakalla! Aniq topdingiz." />
+              </label>
+              <label class="sim-field">
+                <span>Qiziqarli fakt</span>
+                <input type="text" id="newQFunFact" placeholder="Hayotiy foydali fakt..." />
+              </label>
+            </div>
+
+            <div class="admin-steps-inputs">
+              <label class="sim-field"><span>1-bosqich tushuntirish</span><input type="text" id="newQStep1" required placeholder="Oddiy boshlang‘ich qadam" /></label>
+              <label class="sim-field"><span>2-bosqich tushuntirish</span><input type="text" id="newQStep2" required placeholder="Asosiy mantiq" /></label>
+              <label class="sim-field"><span>3-bosqich xulosa</span><input type="text" id="newQStep3" required placeholder="Yakuniy javob" /></label>
+            </div>
+
+            <div class="sim-field">
+              <span>Rasm yuklash (ixtiyoriy, kompyuterdan Base64)</span>
+              <div class="admin-upload-row">
+                <input type="file" id="newQImageInput" accept="image/*" />
+                <button type="button" class="btn-ghost-sm" id="newQImageClearBtn" hidden>Rasmni olib tashlash</button>
+              </div>
+              <img id="newQImagePreview" class="admin-img-preview" alt="Yuklangan rasm" hidden />
+            </div>
+
+            <button type="submit" class="btn btn-primary">➕ Kvestni saqlash</button>
+          </form>
+
+          <div class="admin-box">
+            <h4>Qo‘shilgan maxsus savollar</h4>
+            <div id="adminCustomQuestsList" class="admin-items-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: NPC RASMLARI (BASE64) -->
+        <div class="admin-tab-panel" id="adminPanelNpcs" hidden>
+          <p class="auth-subtitle">Kompyuterdan rasm yuklab, 2.5D xarita va dialog oynasidagi NPC suratlarini yangilang (Base64).</p>
+          <div id="adminNpcGrid" class="admin-npc-grid"></div>
+        </div>
+
+        <!-- TAB 5: JSON EKSPORT / IMPORT -->
+        <div class="admin-tab-panel" id="adminPanelJson" hidden>
+          <div class="admin-split-grid">
+            <div class="admin-box">
+              <h4>Eksport (JSON yuklab olish)</h4>
+              <p class="auth-subtitle">Barcha maxsus fanlar, savollar va NPC rasmlarini bitta `.json` faylga saqlang.</p>
+              <button type="button" class="btn btn-primary" id="adminExportJsonBtn">⬇️ JSON Eksport</button>
+            </div>
+
+            <div class="admin-box">
+              <h4>Import (JSON tiklash)</h4>
+              <p class="auth-subtitle">Avval saqlangan `.json` faylni tanlang yoki matnni joylang.</p>
+              <input type="file" id="adminImportFileInput" accept="application/json,.json" />
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <h4>Jonli JSON ko‘rinishi</h4>
+            <textarea id="adminJsonTextarea" class="admin-json-area" rows="8" spellcheck="false"></textarea>
+            <div class="cert-actions">
+              <button type="button" class="btn btn-secondary" id="adminApplyJsonBtn">📥 Matndan Import qilish</button>
+              <button type="button" class="btn-danger-sm" id="adminClearCustomBtn">🗑️ Maxsus kontentni tozalash</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: PAROLNI O‘ZGARTIRISH -->
+        <div class="admin-tab-panel" id="adminPanelSecurity" hidden>
+          <form id="adminChangePassForm" class="admin-form admin-form-narrow">
+            <label class="sim-field">
+              <span>Joriy parol</span>
+              <input type="password" id="adminOldPass" required />
+            </label>
+            <label class="sim-field">
+              <span>Yangi parol (kamida 6 ta belgi)</span>
+              <input type="password" id="adminNewPass" required minlength="6" />
+            </label>
+            <label class="sim-field">
+              <span>Yangi parolni tasdiqlang</span>
+              <input type="password" id="adminNewPass2" required minlength="6" />
+            </label>
+            <button type="submit" class="btn btn-primary">🔐 Parolni yangilash (SHA-256)</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Hayotiy<strong>Fan</strong></span>
+        <p>Har bir formulaning ortida hayotiy mantiq yashiringan.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#town-game">Shaharcha</a>
+        <a href="#labs">Laboratoriya</a>
+        <a href="#subjects">8 ta Fan</a>
+        <a href="#quest-section">Kvestlar</a>
+      </div>
+      <div class="footer-meta-right">
+        <p class="footer-copy">
+          © 2026 HayotiyFan · O‘zbek tilidagi interaktiv EdTech platformasi
+        </p>
+        <button type="button" class="footer-admin-secret" id="footerAdminTrigger"
+          aria-label="Admin panel" title="Tizim boshqaruvi (Ctrl+Shift+A)">⚙</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Ma’lumotlar bazasi va modulli JavaScript -->
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="admin.js"></script>
+</body>
+
+</html>
